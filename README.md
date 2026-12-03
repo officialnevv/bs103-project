@@ -18,7 +18,7 @@ In memory, an RGB image of height `H` and width `W` is stored as a 3D matrix (ar
    Builds a `W x W` anti-diagonal exchange matrix `J` (`np.eye(width)[::-1]`) and multiplies each channel matrix on the right (`rgb[:, :, c] @ J`). Right-multiplying by `J` swaps column `j` with column `W - 1 - j`, mirroring the image horizontally.
 
 4. **Black & White (`to_black_white`)**
-   Converts the RGB image to grayscale first, then applies a threshold (`128` by default) with `np.where(gray >= threshold, 255, 0)` so every pixel becomes either pure black (`0`) or pure white (`255`).
+   Converts the RGB image to grayscale first, then applies a chosen `threshold` (from `0` to `255`) with `np.where(gray >= threshold, 255, 0)` so every pixel becomes either pure black (`0`) or pure white (`255`).
 
 ## Project Structure
 

@@ -19,7 +19,7 @@ def flip_horizontal(rgb):
     return np.stack(channels, axis=2).astype(np.uint8)
 
 
-def to_black_white(rgb, threshold=128):
+def to_black_white(rgb, threshold):
     gray = to_grayscale(rgb)
     binary = np.where(gray >= threshold, 255, 0)
     return binary.astype(np.uint8)
