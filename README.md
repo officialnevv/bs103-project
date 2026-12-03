@@ -1,121 +1,55 @@
 # Image Processing Using Matrices
 
-A Linear Algebra project demonstrating four image-processing operations implemented with NumPy matrix operations.
+A Linear Algebra (BS103) group project that applies matrix operations to real digital images using Python and NumPy, with a small Flask web interface to upload images, compare the before/after results, and download the output.
 
-## Project structure
+## Idea and Matrix Operations
+
+In memory, an RGB image of height `H` and width `W` is stored as a 3D matrix (array) of shape `(H, W, 3)` with integer pixel values from `0` to `255` across the Red, Green, and Blue channels. All four operations live in `matrix_operations.py` and work purely on NumPy arrays:
+
+1. **Grayscale (`to_grayscale`)**
+   Converts each `[R, G, B]` pixel vector into a single brightness value using the luminance dot product:
+   `Gray = 0.299 * R + 0.587 * G + 0.114 * B`
+   Multiplying the `(H, W, 3)` array by the weight vector `[0.299, 0.587, 0.114]` reduces it to a 2D `(H, W)` matrix, then rounds to `uint8`.
+
+2. **Brightness Adjustment (`adjust_brightness`)**
+   Adds a constant integer offset `beta` (from `-100` to `+100`) to every element in the image matrix. The array is cast to `int32` first so values above `255` or below `0` can be clamped cleanly with `np.clip(..., 0, 255)` instead of wrapping around `uint8`.
+
+3. **Horizontal Flip (`flip_horizontal`)**
+   Builds a `W x W` anti-diagonal exchange matrix `J` (`np.eye(width)[::-1]`) and multiplies each channel matrix on the right (`rgb[:, :, c] @ J`). Right-multiplying by `J` swaps column `j` with column `W - 1 - j`, mirroring the image horizontally.
+
+4. **Black & White (`to_black_white`)**
+   Converts the RGB image to grayscale first, then applies a threshold (`128` by default) with `np.where(gray >= threshold, 255, 0)` so every pixel becomes either pure black (`0`) or pure white (`255`).
+
+## Project Structure
 
 ```text
-img-matrix-main/
-├── matrix_operations.py   # Core project: the four mathematical operations
-├── app.py                 # Small Flask wrapper: upload, call operations, return images
+bs103-project/
+├── matrix_operations.py   # Core matrix math functions
+├── app.py                 # Flask backend: image upload, resize, and API route
 ├── public/
-│   └── index.html          # Pixel-style browser interface
-├── requirements.txt
-└── README.md
+│   ├── index.html         # Web UI and step-by-step flow
+│   ├── style.css          # Styling and pixel borders
+│   └── fonts/             # Local Pixel Operator woff2 fonts
+├── docs/                  # Presentation slides (PDF and PPTX)
+└── requirements.txt       # Python dependencies
 ```
 
-## The actual project: `matrix_operations.py`
+## Running Locally
 
-This is the mathematical core. It contains only:
-
-- `to_grayscale(rgb)` — multiplies each RGB pixel by the grayscale weight vector.
-- `adjust_brightness(img, beta)` — adds a brightness value and clips results to 0–255.
-- `flip_horizontal(img)` — multiplies the image by the column-reversal matrix `J`.
-- `to_black_white(rgb, threshold=128)` — converts to grayscale and applies a threshold.
-
-These functions can be imported and used without Flask or the web interface.
-
-## The wrapper: `app.py`
-
-The Flask application does not reimplement image processing. It accepts an uploaded image, converts it into a NumPy array, calls the selected function from `matrix_operations.py`, and returns the original and processed images to the browser.
-
-The interface is in `public/index.html`. It is only the presentation layer; it sends the selected operation and image to Flask.
-
-## Run locally (Windows)
-
-1. Install Python 3.12 or newer.
-2. Open a terminal in the project folder.
-3. Create and activate a virtual environment:
-
-   ```powershell
-   py -m venv .venv
-   .venv\Scripts\activate
-   ```
-
-4. Install the dependencies:
-
-   ```powershell
-   py -m pip install -r requirements.txt
-   ```
-
-5. Start the app:
-
-   ```powershell
-   py app.py
-   ```
-
-6. Open `http://127.0.0.1:5000` in your browser.
-
-## Update an existing GitHub repository
-
-The ZIP download does not contain your repository's hidden `.git` history. The safest method is:
-
-1. Open your existing local clone of the GitHub repository.
-2. Extract this ZIP somewhere temporary.
-3. Copy the contents of its `img-matrix-main` folder into your existing repository folder, replacing files when asked. Do not replace or delete the repository's hidden `.git` folder.
-4. Open a terminal in the existing repository folder.
-
-Then run these commands. They assume the GitHub remote is named `origin` and the branch is `main`:
+Make sure Python 3.10+ is installed, then open a terminal in the project folder:
 
 ```powershell
-git status
-git add -A
-git commit -m "Separate matrix core and refresh pixel UI"
-git push origin main
+py -m venv .venv
+.venv\Scripts\activate
+py -m pip install -r requirements.txt
+py app.py
 ```
 
-`git add -A` stages new files, modifications, and deletions. This is what removes the old `docs/` folder from the GitHub repository as well.
+Open `http://127.0.0.1:5000` in your browser, upload an image (up to 10 MB; large photos are resized to max `1200px` on the longest side), pick an operation, and save the result.
 
-Check that the correct GitHub repository is connected:
+## Built With
 
-```powershell
-git remote -v
-```
-
-If no `origin` is listed, connect the repository (replace the URL with your actual GitHub URL):
-
-```powershell
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git branch -M main
-git push -u origin main
-```
-
-If Git says the remote contains commits that are not in your local folder, do not force-push. First fetch and inspect the differences:
-
-```powershell
-git fetch origin
-git status
-```
-
-## Deploy on Vercel through GitHub
-
-Vercel supports Flask applications directly. The root-level `app.py` exports the Flask instance as `app`, so this project does not need a separate `api/` folder or a custom `vercel.json` routing file.
-
-1. Push the updated project to GitHub using the commands above.
-2. Sign in to Vercel and choose **Add New → Project**.
-3. Import the GitHub repository containing this project.
-4. Keep the project root directory set to the folder containing `app.py` and `requirements.txt`.
-5. Let Vercel detect Flask/Python. No custom build command or output directory is needed for this setup.
-6. Select **Deploy**.
-7. When deployment finishes, open the generated URL and test an image upload and all four operations.
-
-After the GitHub repository is connected, pushes to the production branch (normally `main`) trigger new production deployments automatically. Other branches and pull requests can receive preview deployments.
-
-If you already have this repository connected to a Vercel project, you normally only need to push the new commit; Vercel will deploy it automatically.
-
-## Notes
-
-- The app accepts image uploads up to 10 MB.
-- Large images are resized so their longest side is at most 1200 pixels before processing.
-- `matplotlib` is not required for the web application and has been removed from the dependencies.
-- Vercel's Python runtime is used for the Flask backend; the browser interface is served by the Flask app.
+- Python
+- NumPy
+- Pillow
+- Flask
