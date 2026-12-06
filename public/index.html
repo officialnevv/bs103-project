@@ -239,10 +239,6 @@
         setStatus("Choose an image file.", true);
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        setStatus("The image must be smaller than 10 MB.", true);
-        return;
-      }
       clearResult();
       selectedFile = file;
       setPreview(file);

@@ -45,7 +45,7 @@ py -m pip install -r requirements.txt
 py app.py
 ```
 
-Open `http://127.0.0.1:5000` in your browser, upload an image (up to 10 MB; large photos are resized to max `1200px` on the longest side), pick an operation, and save the result.
+Open `http://127.0.0.1:5000` in your browser, upload an image (large photos are resized to max `1200px` on the longest side), pick an operation, and save the result.
 
 Because `app.py` exports the Flask `app` directly, serves static files from `public/`, and converts the output matrix into an in-memory PNG using `BytesIO` (with no disk writes), the exact same codebase runs locally on a laptop or deploys directly to Vercel as an online backup.
 

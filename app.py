@@ -2,7 +2,7 @@ import io
 from pathlib import Path
 
 import numpy as np
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask import Flask, request, send_file, send_from_directory
 from PIL import Image, ImageOps
 
 from matrix_operations import (
@@ -14,7 +14,6 @@ from matrix_operations import (
 
 PUBLIC_DIR = Path(__file__).parent / "public"
 app = Flask(__name__, static_folder=str(PUBLIC_DIR), static_url_path="")
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 
 def load_image_as_matrix(file):
@@ -37,14 +36,9 @@ def home():
 
 @app.route("/api/process", methods=["POST"])
 def process_image():
-    if "image" not in request.files:
-        return jsonify({"error": "No image uploaded."}), 400
-
-    # 1. Read the uploaded image as an RGB matrix
     rgb = load_image_as_matrix(request.files["image"])
 
-    # 2. Apply the selected matrix operation
-    operation = request.form.get("op")
+    operation = request.form["op"]
     if operation == "grayscale":
         result = to_grayscale(rgb)
     elif operation == "brightness":
@@ -55,16 +49,8 @@ def process_image():
     elif operation == "bw":
         threshold = int(request.form.get("threshold", 128))
         result = to_black_white(rgb, threshold)
-    else:
-        return jsonify({"error": "Invalid operation."}), 400
 
-    # 3. Convert the result matrix back to a PNG and send it
     return send_matrix_as_png(result)
-
-
-@app.errorhandler(413)
-def file_too_large(_error):
-    return jsonify({"error": "The image must be smaller than 10 MB."}), 413
 
 
 if __name__ == "__main__":
