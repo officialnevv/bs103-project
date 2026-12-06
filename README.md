@@ -25,7 +25,7 @@ In memory, an RGB image of height `H` and width `W` is stored as a 3D matrix (ar
 ```text
 bs103-project/
 ├── matrix_operations.py   # Core matrix math functions
-├── app.py                 # Flask backend: image upload, resize, and API route
+├── app.py                 # Flask backend: load image as matrix, run operation, return PNG
 ├── public/
 │   ├── index.html         # Web UI and step-by-step flow
 │   ├── style.css          # Styling and pixel borders
@@ -34,7 +34,7 @@ bs103-project/
 └── requirements.txt       # Python dependencies
 ```
 
-## Running Locally
+## Running Locally or on Vercel
 
 Make sure Python 3.10+ is installed, then open a terminal in the project folder:
 
@@ -46,6 +46,8 @@ py app.py
 ```
 
 Open `http://127.0.0.1:5000` in your browser, upload an image (up to 10 MB; large photos are resized to max `1200px` on the longest side), pick an operation, and save the result.
+
+Because `app.py` exports the Flask `app` directly, serves static files from `public/`, and converts the output matrix into an in-memory PNG using `BytesIO` (with no disk writes), the exact same codebase runs locally on a laptop or deploys directly to Vercel as an online backup.
 
 ## Built With
 

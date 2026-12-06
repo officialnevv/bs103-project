@@ -1,9 +1,8 @@
-import base64
 import io
 from pathlib import Path
 
 import numpy as np
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_file, send_from_directory
 from PIL import Image, ImageOps
 
 from matrix_operations import (
@@ -18,11 +17,17 @@ app = Flask(__name__, static_folder=str(PUBLIC_DIR), static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 
-def image_to_url(array):
+def load_image_as_matrix(file):
+    image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+    image.thumbnail((1200, 1200))
+    return np.array(image)
+
+
+def send_matrix_as_png(matrix):
     output = io.BytesIO()
-    Image.fromarray(array).save(output, format="PNG")
-    encoded_image = base64.b64encode(output.getvalue()).decode("utf-8")
-    return "data:image/png;base64," + encoded_image
+    Image.fromarray(matrix).save(output, format="PNG")
+    output.seek(0)
+    return send_file(output, mimetype="image/png")
 
 
 @app.route("/")
@@ -35,30 +40,26 @@ def process_image():
     if "image" not in request.files:
         return jsonify({"error": "No image uploaded."}), 400
 
-    uploaded_image = request.files["image"]
-    image = ImageOps.exif_transpose(Image.open(uploaded_image)).convert("RGB")
-    image.thumbnail((1200, 1200))
-    original = np.array(image)
+    # 1. Read the uploaded image as an RGB matrix
+    rgb = load_image_as_matrix(request.files["image"])
 
+    # 2. Apply the selected matrix operation
     operation = request.form.get("op")
-
     if operation == "grayscale":
-        result = to_grayscale(original)
+        result = to_grayscale(rgb)
     elif operation == "brightness":
         brightness = int(request.form.get("brightness", 0))
-        result = adjust_brightness(original, brightness)
+        result = adjust_brightness(rgb, brightness)
     elif operation == "flip":
-        result = flip_horizontal(original)
+        result = flip_horizontal(rgb)
     elif operation == "bw":
         threshold = int(request.form.get("threshold", 128))
-        result = to_black_white(original, threshold)
+        result = to_black_white(rgb, threshold)
     else:
         return jsonify({"error": "Invalid operation."}), 400
 
-    return jsonify({
-        "original": image_to_url(original),
-        "result": image_to_url(result)
-    })
+    # 3. Convert the result matrix back to a PNG and send it
+    return send_matrix_as_png(result)
 
 
 @app.errorhandler(413)

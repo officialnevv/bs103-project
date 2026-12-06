@@ -176,8 +176,16 @@
     let selectedFile = null;
     let operation = "grayscale";
     let previewUrl = null;
+    let resultUrl = null;
     let currentStep = 1;
     let busy = false;
+
+    function clearResult() {
+      if (resultUrl) {
+        URL.revokeObjectURL(resultUrl);
+        resultUrl = null;
+      }
+    }
 
     const hasSettings = (op) => op === "brightness" || op === "bw";
 
@@ -235,6 +243,7 @@
         setStatus("The image must be smaller than 10 MB.", true);
         return;
       }
+      clearResult();
       selectedFile = file;
       setPreview(file);
       byId("upload-actions").hidden = false;
@@ -280,11 +289,16 @@
 
       try {
         const response = await fetch("/api/process", { method: "POST", body: form });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not process the image.");
-        showImage("original-frame", data.original, "Original image");
-        showImage("result-frame", data.result, "Processed image");
-        byId("save").href = data.result;
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || "Could not process the image.");
+        }
+        const blob = await response.blob();
+        clearResult();
+        resultUrl = URL.createObjectURL(blob);
+        showImage("original-frame", previewUrl, "Original image");
+        showImage("result-frame", resultUrl, "Processed image");
+        byId("save").href = resultUrl;
         byId("save").download = "matrix-" + operation + ".png";
         showStep(4);
       } catch (error) {
@@ -334,6 +348,7 @@
     byId("new-image").addEventListener("click", () => {
       selectedFile = null;
       byId("file").value = "";
+      clearResult();
       setPreview(null);
       byId("upload-actions").hidden = true;
       showStep(1);
