@@ -42,12 +42,12 @@ def process_image():
     if operation == "grayscale":
         result = to_grayscale(rgb)
     elif operation == "brightness":
-        brightness = int(request.form.get("brightness", 0))
+        brightness = int(request.form["brightness"])
         result = adjust_brightness(rgb, brightness)
     elif operation == "flip":
         result = flip_horizontal(rgb)
     elif operation == "bw":
-        threshold = int(request.form.get("threshold", 128))
+        threshold = int(request.form["threshold"])
         result = to_black_white(rgb, threshold)
 
     return send_matrix_as_png(result)

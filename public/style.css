@@ -135,7 +135,7 @@ label:focus-within {
 .panel { padding: 22px; }
 .step[hidden] { display: none; }
 
-.pixel, .button, .choice strong, .step-count, .result-title {
+.button, .choice strong, .step-count, .result-title {
   font-family: "Pixel Operator", "Courier New", monospace;
 }
 
@@ -315,7 +315,6 @@ input[type="range"]::-moz-range-thumb {
   line-height: 0;
 }
 .image-frame img { display: block; width: 100%; height: auto; }
-.empty { padding: 12px; color: var(--muted); font-size: 15px; line-height: 1.25; text-align: center; }
 
 .status-row { position: relative; margin-top: 13px; min-height: 18px; }
 .status { min-height: 18px; margin-top: 0; font-size: 15px; line-height: 1.25; color: var(--lime); }

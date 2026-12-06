@@ -178,7 +178,6 @@
     let previewUrl = null;
     let resultUrl = null;
     let currentStep = 1;
-    let busy = false;
 
     function clearResult() {
       if (resultUrl) {
@@ -229,8 +228,7 @@
         const shown = number === 4 ? total : number;
         panel.querySelector(".step-count").textContent = shown + " / " + total;
       });
-      const next = byId("to-settings");
-      if (!next.disabled) next.textContent = hasSettings(operation) ? "NEXT →" : "PROCESS →";
+      byId("to-settings").textContent = hasSettings(operation) ? "NEXT →" : "PROCESS →";
     }
 
     function chooseFile(file) {
@@ -265,8 +263,6 @@
     }
 
     async function processImage(button) {
-      if (!selectedFile || busy) return;
-      busy = true;
       const previousLabel = button.textContent;
       button.disabled = true;
       button.textContent = "WORKING...";
@@ -285,10 +281,7 @@
 
       try {
         const response = await fetch("/api/process", { method: "POST", body: form });
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          throw new Error(data.error || "Could not process the image.");
-        }
+        if (!response.ok) throw new Error("Could not process the image.");
         const blob = await response.blob();
         clearResult();
         resultUrl = URL.createObjectURL(blob);
@@ -301,7 +294,6 @@
         setStatus(error.message || "Could not process the image.", true);
         byId("max-message").textContent = messages[currentStep];
       } finally {
-        busy = false;
         document.querySelector(".app").classList.remove("is-processing");
         const loader = byId("loader");
         loader.hidden = true;
