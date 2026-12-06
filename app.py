@@ -2,7 +2,7 @@ import io
 from pathlib import Path
 
 import numpy as np
-from flask import Flask, request, send_file, send_from_directory
+from flask import Flask, Response, request, send_from_directory
 from PIL import Image
 
 from matrix_operations import (
@@ -25,8 +25,7 @@ def load_image_as_matrix(file):
 def send_matrix_as_png(matrix):
     output = io.BytesIO()
     Image.fromarray(matrix).save(output, format="PNG")
-    output.seek(0)
-    return send_file(output, mimetype="image/png")
+    return Response(output.getvalue(), mimetype="image/png")
 
 
 @app.route("/")
