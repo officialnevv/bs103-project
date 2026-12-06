@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 from flask import Flask, request, send_file, send_from_directory
-from PIL import Image, ImageOps
+from PIL import Image
 
 from matrix_operations import (
     adjust_brightness,
@@ -17,7 +17,7 @@ app = Flask(__name__, static_folder=str(PUBLIC_DIR), static_url_path="")
 
 
 def load_image_as_matrix(file):
-    image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+    image = Image.open(file).convert("RGB")
     image.thumbnail((1200, 1200))
     return np.array(image)
 
