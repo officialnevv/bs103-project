@@ -66,9 +66,7 @@
         <rect x="5" y="12" width="6" height="1" fill="#c4f24a"/>
         <rect x="11" y="12" width="1" height="1" fill="#0f1012"/>
         <rect x="4" y="13" width="1" height="1" fill="#0f1012"/>
-        <rect x="5" y="13" width="1" height="1" fill="#c4f24a"/>
-        <rect x="6" y="13" width="4" height="1" fill="#c4f24a"/>
-        <rect x="10" y="13" width="1" height="1" fill="#c4f24a"/>
+        <rect x="5" y="13" width="6" height="1" fill="#c4f24a"/>
         <rect x="11" y="13" width="1" height="1" fill="#0f1012"/>
         <rect x="4" y="14" width="8" height="1" fill="#0f1012"/>
         <rect x="3" y="15" width="3" height="1" fill="#0f1012"/>
@@ -89,7 +87,6 @@
           <small>Click or drop an image here</small>
         </label>
         <div class="actions" id="upload-actions" hidden>
-          <span></span>
           <button class="button" id="to-operations" type="button">NEXT →</button>
         </div>
       </div>
@@ -98,7 +95,7 @@
         <p class="step-count">2 / 4</p>
         <div class="choices">
           <button class="choice selected" type="button" data-op="grayscale">
-            <strong>GRAYSCALE</strong><span>Turn colours into grey.</span>
+            <strong>GRAYSCALE</strong><span>Turn colors into gray.</span>
           </button>
           <button class="choice" type="button" data-op="brightness">
             <strong>BRIGHTNESS</strong><span>Make it lighter or darker.</span>
@@ -112,6 +109,7 @@
         </div>
         <div class="actions">
           <button class="button secondary" data-back="1" type="button">← BACK</button>
+          <div class="loader" role="img" aria-label="Processing" hidden><i></i><i></i><i></i><i></i><i></i></div>
           <button class="button" id="to-settings" type="button">NEXT →</button>
         </div>
       </div>
@@ -130,6 +128,7 @@
         </div>
         <div class="actions">
           <button class="button secondary" data-back="2" type="button">← BACK</button>
+          <div class="loader" role="img" aria-label="Processing" hidden><i></i><i></i><i></i><i></i><i></i></div>
           <button class="button" id="process" type="button">PROCESS →</button>
         </div>
       </div>
@@ -157,9 +156,6 @@
 
       <div class="status-row">
         <div class="status" id="status" role="status" aria-live="polite"></div>
-        <div class="loader" id="loader" role="img" aria-label="Processing" hidden>
-          <i></i><i></i><i></i><i></i><i></i>
-        </div>
       </div>
     </section>
   </main>
@@ -188,9 +184,8 @@
 
     const hasSettings = (op) => op === "brightness" || op === "bw";
 
-    function setStatus(message, error = false) {
+    function setStatus(message) {
       byId("status").textContent = message;
-      byId("status").classList.toggle("error", error);
     }
 
     function showStep(step) {
@@ -234,7 +229,7 @@
     function chooseFile(file) {
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        setStatus("Choose an image file.", true);
+        setStatus("Choose an image file.");
         return;
       }
       clearResult();
@@ -264,14 +259,13 @@
 
     async function processImage(button) {
       const previousLabel = button.textContent;
+      const loader = button.parentElement.querySelector(".loader");
       button.disabled = true;
       button.textContent = "WORKING...";
       setStatus("");
-      const loader = byId("loader");
       loader.hidden = false;
-      button.parentElement.insertBefore(loader, button);
       document.querySelector(".app").classList.add("is-processing");
-      byId("max-message").textContent = "Computing... Max is crunching the pixels!";
+      byId("max-message").textContent = "Working on your image...";
 
       const form = new FormData();
       form.append("image", selectedFile);
@@ -291,16 +285,13 @@
         byId("save").download = "matrix-" + operation + ".png";
         showStep(4);
       } catch (error) {
-        setStatus(error.message || "Could not process the image.", true);
+        setStatus(error.message || "Could not process the image.");
         byId("max-message").textContent = messages[currentStep];
       } finally {
         document.querySelector(".app").classList.remove("is-processing");
-        const loader = byId("loader");
         loader.hidden = true;
-        byId("status").parentElement.appendChild(loader);
         button.disabled = false;
         button.textContent = previousLabel;
-        updateStepFlow();
       }
     }
 
