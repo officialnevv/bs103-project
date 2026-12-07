@@ -15,7 +15,8 @@
 <p align="center">
   <a href="docs/BS103_Linear_Algebra_Report.pdf">PDF Report</a> &middot;
   <a href="docs/Image%20Matrix%20Engine%20Deep%20Dive.pdf">Presentation Slides (PDF)</a> &middot;
-  <a href="docs/Image%20Matrix%20Engine%20Deep%20Dive.pptx">Presentation Deck (PPTX)</a>
+  <a href="docs/Image%20Matrix%20Engine%20Deep%20Dive.pptx">Presentation Deck (PPTX)</a> &middot;
+  <a href="docs/Presentation_Script.md">Presentation Script (AR)</a>
 </p>
 
 <div align="center">
@@ -80,7 +81,7 @@ The application separates the mathematical core from the web wrapper into two co
 | [`app.py`](app.py) | Flask web server (56 lines): loads uploaded image as RGB matrix, caps longest side at `1200 px`, calls `matrix_operations.py`, and returns PNG bytes via `BytesIO`. |
 | [`public/index.html`](public/index.html) & [`style.css`](public/style.css) | Browser interface: 4-step workflow to upload an image, choose an operation/slider, view before/after images, and save the PNG. |
 | [`requirements.txt`](requirements.txt) | Python dependencies: Flask, numpy, and Pillow. |
-| [`docs/`](docs) | Submitted [PDF Report](docs/BS103_Linear_Algebra_Report.pdf), [Presentation Slides (PDF)](docs/Image%20Matrix%20Engine%20Deep%20Dive.pdf), [Presentation Deck (PPTX)](docs/Image%20Matrix%20Engine%20Deep%20Dive.pptx), and report image assets. |
+| [`docs/`](docs) | Submitted [PDF Report](docs/BS103_Linear_Algebra_Report.pdf), [Presentation Slides (PDF)](docs/Image%20Matrix%20Engine%20Deep%20Dive.pdf), [Presentation Deck (PPTX)](docs/Image%20Matrix%20Engine%20Deep%20Dive.pptx), [Presentation Script (AR)](docs/Presentation_Script.md), and report image assets. |
 
 ---
 
