@@ -21,7 +21,7 @@
 
 | Group Number | Supervising Professor | Academic Year |
 | :---: | :---: | :---: |
-| **Group 30** | **دكتور ايمان الحديدي** | **2026 / 2027** |
+| **Group 30** | **Dr. Eman El-Hadidy** | **2026 / 2027** |
 
 </div>
 
@@ -30,13 +30,13 @@
 <div align="center">
 
 | # | Student Name | Student ID | Assigned Module & Role |
-| :---: | ---: | :---: | :--- |
-| 1 | محمد اسلام الطرانيسي | `8261771` | Team Leader - Architecture, Image I/O & Horizontal Flip |
-| 2 | كمال خالد كمال الدين محمد زغلول | `8261704` | Horizontal Flip (Exchange Matrix $J$) |
-| 3 | سمية اكرامي ابراهيم عبد العاطي | `82611069` | Grayscale Conversion |
-| 4 | اسيل هيثم عبد العزيز صالح | `8261944` | Brightness Adjustment |
-| 5 | حسام محمد السعيد زغلول | `8261409` | Monochrome (Black & White) Binarization |
-| 6 | احمد جمال حافظ الحسيني | `8261113` | Monochrome Thresholding, Output & Demo |
+| :---: | :--- | :---: | :--- |
+| 1 | Mohamed Islam Eltranesy | `8261771` | Team Leader - Architecture, I/O & Horizontal Flip |
+| 2 | Kamal Khaled Kamal Eldin Mohamed Zaghloul | `8261704` | Horizontal Flip (Exchange Matrix $J$) |
+| 3 | Somia Ekramy Ibrahim Abdalaty | `82611069` | Grayscale Conversion |
+| 4 | Asel Haitham Abd Elaziz Saleh | `8261944` | Brightness Adjustment |
+| 5 | Hossam Mohamed Elsaied Zaghloul | `8261409` | Monochrome (Black & White) Binarization |
+| 6 | Ahmed Gamal Hafez Elhusseiny | `8261113` | Monochrome Thresholding, Output & Demo |
 
 </div>
 
@@ -85,7 +85,7 @@ The application separates the mathematical core from the web wrapper into two co
 
 ## 3. Mathematical Background, Equations & Core Code
 
-### 3.1 Grayscale Conversion (`to_grayscale`) &mdash; سمية اكرامي
+### 3.1 Grayscale Conversion (`to_grayscale`) &mdash; Somia Ekramy
 
 Each RGB pixel vector $[R, G, B]$ is projected onto a single luminance value using the ITU-R BT.601 dot product. Green receives the highest weight (58.7%) because the human eye is most sensitive to green light, while blue receives the lowest (11.4%). Because the weights are positive and sum to $0.299 + 0.587 + 0.114 = 1.0$, the output is mathematically guaranteed to stay within $[0, 255]$, so `np.round()` is used to avoid truncation bias before converting back to `uint8` (no clipping is needed).
 
@@ -109,7 +109,7 @@ def to_grayscale(rgb):
 
 ---
 
-### 3.2 Brightness Adjustment (`adjust_brightness`) &mdash; اسيل هيثم
+### 3.2 Brightness Adjustment (`adjust_brightness`) &mdash; Asel Haitham
 
 Brightness is adjusted by adding a scalar constant $\beta$ (from `-100` to `+100`) to every entry of the image matrix ($I' = I + \beta E$, where $E$ is the all-ones matrix). Crucially, the matrix is cast from `uint8` to signed 32-bit integers (`int32`) before addition; otherwise, `uint8` arithmetic wraps values modulo 256 (for example, `uint8(210) + 50` would wrap around to `4` instead of saturating at `255`). Casting to `int32` and applying `np.clip(result, 0, 255)` clamps out-of-range pixels cleanly.
 
@@ -129,7 +129,7 @@ def adjust_brightness(rgb, beta):
 
 ---
 
-### 3.3 Horizontal Flip (`flip_horizontal`) &mdash; محمد اسلام &amp; كمال خالد
+### 3.3 Horizontal Flip (`flip_horizontal`) &mdash; Mohamed Islam &amp; Kamal Khaled
 
 Instead of slicing columns directly, horizontal reflection is performed with pure matrix multiplication using the $W \times W$ anti-diagonal **exchange matrix $J$** (constructed by reversing the rows of the identity matrix: `np.eye(width)[::-1]`). Right-multiplying each $H \times W$ color channel matrix $A$ by $J$ (`A @ J`) swaps column $j$ with column $W - 1 - j$. (By contrast, left-multiplying by an $H \times H$ exchange matrix `J @ A` would reverse rows and produce a vertical flip.) Finally, `np.stack(channels, axis=2)` reassembles the three mirrored matrices into an `(H, W, 3)` RGB array.
 
@@ -151,7 +151,7 @@ def flip_horizontal(rgb):
 
 ---
 
-### 3.4 Monochrome / Black & White (`to_black_white`) &mdash; حسام محمد &amp; احمد جمال
+### 3.4 Monochrome / Black & White (`to_black_white`) &mdash; Hossam Mohamed &amp; Ahmed Gamal
 
 Image binarization reduces a 256-shade grayscale matrix into a **binary matrix** containing only two values: `0` (black) and `255` (white). The function first reuses `to_grayscale(rgb)` to obtain a single intensity matrix, then applies an element-wise step threshold $T$ chosen by the user (`0` to `255`) via `np.where()`.
 
