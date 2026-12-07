@@ -17,14 +17,20 @@
   <a href="docs/Image%20Matrix%20Engine%20Deep%20Dive.pptx">Presentation Deck (PPTX)</a>
 </p>
 
+<div align="center">
+
 | Group Number | Supervising Professor | Academic Year |
 | :---: | :---: | :---: |
 | **Group 30** | **دكتور ايمان الحديدي** | **2026 / 2027** |
 
-### Team Members (Group 30)
+</div>
+
+<h3 align="center">Team Members (Group 30)</h3>
+
+<div align="center">
 
 | # | Student Name | Student ID | Assigned Module & Role |
-| :---: | :--- | :---: | :--- |
+| :---: | ---: | :---: | :--- |
 | 1 | محمد اسلام الطرانيسي | `8261771` | Team Leader - Architecture, Image I/O & Horizontal Flip |
 | 2 | كمال خالد كمال الدين محمد زغلول | `8261704` | Horizontal Flip (Exchange Matrix $J$) |
 | 3 | سمية اكرامي ابراهيم عبد العاطي | `82611069` | Grayscale Conversion |
@@ -32,7 +38,9 @@
 | 5 | حسام محمد السعيد زغلول | `8261409` | Monochrome (Black & White) Binarization |
 | 6 | احمد جمال حافظ الحسيني | `8261113` | Monochrome Thresholding, Output & Demo |
 
-> Submitted in partial fulfillment of the practical coursework requirements for **BS103 (Linear Algebra)**.
+</div>
+
+<p align="center"><em>Submitted in partial fulfillment of the practical coursework requirements for <strong>BS103 (Linear Algebra)</strong>.</em></p>
 
 ---
 
